@@ -4,6 +4,7 @@ import '../../domain/vehicle.dart';
 import '../../ui/ev_theme.dart';
 import '../../ui/widgets/ev_widgets.dart';
 import '../charging/charging_page.dart';
+import '../charging/charge_calculator.dart';
 import '../garage/garage_screen.dart';
 import '../ownership/ownership_overview.dart';
 import '../trips/trip_planner_page.dart';
@@ -189,6 +190,13 @@ class _OverviewPageState extends State<OverviewPage> {
               ),
             ),
           ],
+        ),
+        OutlinedButton.icon(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const ChargeCalculator()),
+          ),
+          icon: const Icon(Icons.calculate_outlined),
+          label: const Text('Charging calculator'),
         ),
         const EvSectionTitle('Privacy first'),
         const EvEmptyState(
