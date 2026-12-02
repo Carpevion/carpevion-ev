@@ -3,7 +3,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
 permissions:
   contents: read
 jobs:
@@ -11,8 +10,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: 3.38.9
           channel: stable
           cache: true
       - name: Dependencies
@@ -23,3 +27,11 @@ jobs:
         run: flutter analyze
       - name: Unit tests
         run: flutter test
+      - name: Android debug build
+        run: flutter build apk --debug
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: carpevion-ev-debug
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
