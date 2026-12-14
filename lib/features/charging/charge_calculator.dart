@@ -75,7 +75,9 @@ class _ChargeCalculatorState extends State<ChargeCalculator> {
             padding: const EdgeInsets.only(bottom: 12),
             child: TextField(
               controller: fields[i],
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               decoration: InputDecoration(labelText: labels[i]),
             ),
           ),
