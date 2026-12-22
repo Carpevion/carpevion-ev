@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../data/local_store.dart';
+import '../../domain/ownership_repository.dart';
 import '../../domain/ownership_record.dart';
 import '../../domain/vehicle.dart';
 import 'record_editor.dart';
@@ -37,7 +37,7 @@ Future<bool> confirmAction(
 
 class GarageScreen extends StatefulWidget {
   const GarageScreen({super.key, required this.store});
-  final LocalStore store;
+  final OwnershipRepository store;
 
   @override
   State<GarageScreen> createState() => _GarageScreenState();
@@ -160,7 +160,7 @@ class _GarageScreenState extends State<GarageScreen> {
 
 class VehicleEditor extends StatefulWidget {
   const VehicleEditor({super.key, required this.store, this.vehicle});
-  final LocalStore store;
+  final OwnershipRepository store;
   final EvVehicle? vehicle;
 
   @override
@@ -273,7 +273,7 @@ class VehicleRecordsScreen extends StatefulWidget {
     required this.vehicle,
     this.category,
   });
-  final LocalStore store;
+  final OwnershipRepository store;
   final EvVehicle vehicle;
   final RecordCategory? category;
 

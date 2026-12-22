@@ -1,40 +1,14 @@
 import 'dart:convert';
-import 'dart:math' as math;
 
 import 'package:http/http.dart' as http;
 
 import '../domain/charging_station.dart';
 import '../domain/routing_provider.dart';
+import '../domain/trip_network.dart';
 
-GeoPoint? parseCoordinates(String text) {
-  final parts = text.split(',');
-  if (parts.length != 2) return null;
-  final lat = double.tryParse(parts[0].trim());
-  final lon = double.tryParse(parts[1].trim());
-  if (lat == null ||
-      lon == null ||
-      !lat.isFinite ||
-      !lon.isFinite ||
-      lat.abs() > 90 ||
-      lon.abs() > 180) {
-    return null;
-  }
-  return GeoPoint(lat, lon);
-}
+export '../domain/map_geometry.dart';
 
-double straightLineKm(GeoPoint a, GeoPoint b) {
-  const radians = math.pi / 180;
-  final lat = (b.latitude - a.latitude) * radians;
-  final lon = (b.longitude - a.longitude) * radians;
-  final h =
-      math.pow(math.sin(lat / 2), 2) +
-      math.cos(a.latitude * radians) *
-          math.cos(b.latitude * radians) *
-          math.pow(math.sin(lon / 2), 2);
-  return 12742 * math.asin(math.sqrt(h.clamp(0, 1)));
-}
-
-class OsmChargingStations implements ChargingStationProvider {
+class OsmChargingStations implements CorridorChargingProvider {
   const OsmChargingStations(this.client);
   final http.Client client;
   static const endpoint = String.fromEnvironment(
@@ -49,6 +23,7 @@ class OsmChargingStations implements ChargingStationProvider {
     double radiusKm = 20,
   }) => _query('(around:${(radiusKm * 1000).round()},$latitude,$longitude)');
 
+  @override
   Future<List<ChargingStation>> corridor(List<GeoPoint> points) async {
     if (points.length < 2) return [];
     final stride = (points.length / 100).ceil();
@@ -119,22 +94,7 @@ class OsmChargingStations implements ChargingStationProvider {
   }
 }
 
-bool matchesConnector(ChargingStation station, String connector) {
-  String normalize(String value) {
-    final key = value.toLowerCase().replaceAll(RegExp('[^a-z0-9]'), '');
-    return switch (key) {
-      'ccs2' => 'type2combo',
-      'ccs1' => 'type1combo',
-      _ => key,
-    };
-  }
-
-  final wanted = normalize(connector);
-  return wanted.isNotEmpty &&
-      station.connectorTypes.any((type) => normalize(type) == wanted);
-}
-
-class OsrmRouting implements RoutingProvider {
+class OsrmRouting implements LegRoutingProvider {
   const OsrmRouting(this.client, {this.baseUrl = endpoint});
   final http.Client client;
   static const endpoint = String.fromEnvironment('EV_OSRM_URL');
@@ -150,6 +110,7 @@ class OsrmRouting implements RoutingProvider {
     return result == null ? [] : [result.$1];
   }
 
+  @override
   Future<(RouteOption, List<double>)?> routeWithLegs(
     List<GeoPoint> points,
   ) async {
@@ -196,4 +157,18 @@ class OsrmRouting implements RoutingProvider {
       ],
     );
   }
+}
+
+/// Owns HTTP resources; composition root supplies this factory to screens.
+class HttpTripNetwork implements TripNetwork {
+  HttpTripNetwork() : _client = http.Client();
+  final http.Client _client;
+  @override
+  late final LegRoutingProvider routing = OsrmRouting(_client);
+  @override
+  late final CorridorChargingProvider chargers = OsmChargingStations(_client);
+  @override
+  bool get roadRoutingAvailable => OsrmRouting.endpoint.isNotEmpty;
+  @override
+  void close() => _client.close();
 }

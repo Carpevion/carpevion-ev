@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../data/local_store.dart';
+import '../../domain/ownership_repository.dart';
+import '../../domain/trip_network.dart';
 import '../../domain/vehicle.dart';
 import '../../ui/ev_theme.dart';
 import '../../ui/widgets/ev_widgets.dart';
@@ -11,8 +12,13 @@ import '../trips/trip_planner_page.dart';
 
 /// Dashboard UI is data-safe: live charger status, SOC and health are never invented.
 class DashboardShell extends StatefulWidget {
-  const DashboardShell({super.key, required this.store});
-  final LocalStore store;
+  const DashboardShell({
+    super.key,
+    required this.store,
+    required this.networkFactory,
+  });
+  final TripNetworkFactory networkFactory;
+  final OwnershipRepository store;
 
   @override
   State<DashboardShell> createState() => _DashboardShellState();
@@ -28,8 +34,11 @@ class _DashboardShellState extends State<DashboardShell> {
         onSelect: (i) => setState(() => selected = i),
       ),
       GarageScreen(store: widget.store),
-      ChargingPage(store: widget.store),
-      TripPlannerPage(store: widget.store),
+      ChargingPage(store: widget.store, networkFactory: widget.networkFactory),
+      TripPlannerPage(
+        store: widget.store,
+        networkFactory: widget.networkFactory,
+      ),
       OwnershipOverview(store: widget.store),
     ];
     return Scaffold(
@@ -67,7 +76,7 @@ class _DashboardShellState extends State<DashboardShell> {
 
 class OverviewPage extends StatefulWidget {
   const OverviewPage({super.key, required this.store, required this.onSelect});
-  final LocalStore store;
+  final OwnershipRepository store;
   final ValueChanged<int> onSelect;
   @override
   State<OverviewPage> createState() => _OverviewPageState();

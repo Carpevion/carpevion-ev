@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'data/local_store.dart';
+import 'data/map_providers.dart';
 import 'features/dashboard/dashboard_shell.dart';
 import 'ui/ev_theme.dart';
 
@@ -16,6 +17,9 @@ class EvTrackerApp extends StatelessWidget {
     title: 'EV Vehicle Tracker',
     debugShowCheckedModeBanner: false,
     theme: buildEvTheme(),
-    home: DashboardShell(store: LocalStore.instance),
+    home: DashboardShell(
+      store: LocalStore.instance,
+      networkFactory: HttpTripNetwork.new,
+    ),
   );
 }

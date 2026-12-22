@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../data/local_store.dart';
+import '../../domain/ownership_repository.dart';
 import '../../domain/ownership_record.dart';
 import '../garage/garage_screen.dart';
 
@@ -11,7 +11,7 @@ class VehicleLogButton extends StatelessWidget {
     required this.category,
     required this.label,
   });
-  final LocalStore store;
+  final OwnershipRepository store;
   final RecordCategory category;
   final String label;
 
