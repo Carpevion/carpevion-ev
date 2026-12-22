@@ -34,10 +34,7 @@ class _DashboardShellState extends State<DashboardShell> {
         onSelect: (i) => setState(() => selected = i),
       ),
       GarageScreen(store: widget.store),
-      ChargingPage(
-        store: widget.store,
-        networkFactory: widget.networkFactory,
-      ),
+      ChargingPage(store: widget.store, networkFactory: widget.networkFactory),
       TripPlannerPage(
         store: widget.store,
         networkFactory: widget.networkFactory,

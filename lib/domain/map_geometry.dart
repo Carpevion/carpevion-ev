@@ -45,4 +45,3 @@ bool matchesConnector(ChargingStation station, String connector) {
   return wanted.isNotEmpty &&
       station.connectorTypes.any((type) => normalize(type) == wanted);
 }
-
