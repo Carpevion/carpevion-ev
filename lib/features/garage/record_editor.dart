@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../data/local_store.dart';
+import '../../domain/ownership_repository.dart';
 import '../../domain/ownership_record.dart';
 import '../../domain/vehicle.dart';
 
@@ -44,7 +44,7 @@ class RecordEditor extends StatefulWidget {
     this.initialCategory,
     this.record,
   });
-  final LocalStore store;
+  final OwnershipRepository store;
   final EvVehicle vehicle;
   final RecordCategory? initialCategory;
   final OwnershipRecord? record;

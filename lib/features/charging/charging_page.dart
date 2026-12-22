@@ -2,12 +2,12 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../data/local_store.dart';
-import '../../data/map_providers.dart';
+import '../../domain/ownership_repository.dart';
+import '../../domain/trip_network.dart';
+import '../../domain/map_geometry.dart';
 import '../../domain/charging_station.dart';
 import '../../domain/ownership_record.dart';
 import '../../domain/routing_provider.dart';
@@ -15,8 +15,13 @@ import '../garage/record_editor.dart';
 import '../ownership/vehicle_log_button.dart';
 
 class ChargingPage extends StatefulWidget {
-  const ChargingPage({super.key, required this.store});
-  final LocalStore store;
+  const ChargingPage({
+    super.key,
+    required this.store,
+    required this.networkFactory,
+  });
+  final TripNetworkFactory networkFactory;
+  final OwnershipRepository store;
 
   @override
   State<ChargingPage> createState() => _ChargingPageState();
@@ -26,7 +31,7 @@ class _ChargingPageState extends State<ChargingPage> {
   final coordinates = TextEditingController();
   final connector = TextEditingController();
   final radius = TextEditingController(text: '20');
-  final client = http.Client();
+  late final network = widget.networkFactory();
   var stations = <ChargingStation>[];
   var favorites = <String>{};
   DateTime? fetchedAt;
@@ -111,7 +116,7 @@ class _ChargingPageState extends State<ChargingPage> {
         );
       }
       final searchPoint = point;
-      final results = await OsmChargingStations(client).nearby(
+      final results = await network.chargers.nearby(
         latitude: point.latitude,
         longitude: point.longitude,
         radiusKm: distance,
@@ -177,7 +182,7 @@ class _ChargingPageState extends State<ChargingPage> {
     coordinates.dispose();
     connector.dispose();
     radius.dispose();
-    client.close();
+    network.close();
     super.dispose();
   }
 

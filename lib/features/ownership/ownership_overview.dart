@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
-import '../../data/local_store.dart';
+import '../../domain/ownership_repository.dart';
 import '../../domain/ownership_record.dart';
 import '../../domain/vehicle.dart';
 import '../garage/garage_screen.dart';
@@ -12,7 +12,7 @@ import '../garage/record_editor.dart';
 
 class OwnershipOverview extends StatefulWidget {
   const OwnershipOverview({super.key, required this.store});
-  final LocalStore store;
+  final OwnershipRepository store;
 
   @override
   State<OwnershipOverview> createState() => _OwnershipOverviewState();

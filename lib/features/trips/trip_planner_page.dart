@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 
-import '../../data/local_store.dart';
-import '../../data/map_providers.dart';
+import '../../domain/ownership_repository.dart';
+import '../../domain/trip_network.dart';
+import '../../domain/map_geometry.dart';
 import '../../domain/charging_station.dart';
 import '../../domain/energy_estimator.dart';
 import '../../domain/ownership_record.dart';
@@ -14,8 +14,13 @@ import '../garage/record_editor.dart';
 import '../ownership/vehicle_log_button.dart';
 
 class TripPlannerPage extends StatefulWidget {
-  const TripPlannerPage({super.key, required this.store});
-  final LocalStore store;
+  const TripPlannerPage({
+    super.key,
+    required this.store,
+    required this.networkFactory,
+  });
+  final TripNetworkFactory networkFactory;
+  final OwnershipRepository store;
 
   @override
   State<TripPlannerPage> createState() => _TripPlannerPageState();
@@ -33,7 +38,7 @@ class _TripPlannerPageState extends State<TripPlannerPage> {
   final soc = TextEditingController();
   final reserve = TextEditingController(text: '20');
   final connector = TextEditingController();
-  final client = http.Client();
+  late final network = widget.networkFactory();
   late final vehicles = widget.store.vehicles();
   bool busy = false;
   String output = '';
@@ -55,7 +60,7 @@ class _TripPlannerPageState extends State<TripPlannerPage> {
     ]) {
       field.dispose();
     }
-    client.close();
+    network.close();
     super.dispose();
   }
 
@@ -111,7 +116,7 @@ class _TripPlannerPageState extends State<TripPlannerPage> {
       estimate(0, departure);
       final enteredDistance = double.tryParse(distance.text);
       RouteOption? route;
-      final provider = OsrmRouting(client);
+      final provider = network.routing;
       if (road) {
         if (from == null || to == null) {
           throw const FormatException(
@@ -143,7 +148,7 @@ class _TripPlannerPageState extends State<TripPlannerPage> {
           !direct.feasible &&
           plug.isNotEmpty &&
           departure >= minimum) {
-        final directory = OsmChargingStations(client);
+        final directory = network.chargers;
         final available = await directory.corridor(route.points);
         final candidates = available
             .where(
@@ -270,7 +275,7 @@ class _TripPlannerPageState extends State<TripPlannerPage> {
         onPressed: busy ? null : run,
         child: const Text('Estimate manually'),
       ),
-      if (OsrmRouting.endpoint.isNotEmpty) ...[
+      if (network.roadRoutingAvailable) ...[
         editorField(origin, 'Origin latitude, longitude'),
         editorField(destination, 'Destination latitude, longitude'),
         editorField(connector, 'Charger connector (e.g. CCS2)'),

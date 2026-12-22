@@ -4,8 +4,9 @@ import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 import '../domain/vehicle.dart';
 import '../domain/ownership_record.dart';
+import '../domain/ownership_repository.dart';
 
-class LocalStore {
+class LocalStore implements OwnershipRepository {
   LocalStore._();
   LocalStore.forDatabase(Database database) : _db = database;
   static final instance = LocalStore._();
@@ -84,16 +85,19 @@ class LocalStore {
     }
   }
 
+  @override
   Future<List<EvVehicle>> vehicles() async => (await (await database).query(
     'vehicles',
     orderBy: 'archived, id DESC',
   )).map(EvVehicle.fromMap).toList();
 
+  @override
   Future<int> addVehicle(EvVehicle vehicle) async {
     vehicle.validate();
     return (await database).insert('vehicles', vehicle.toMap()..remove('id'));
   }
 
+  @override
   Future<void> updateVehicle(EvVehicle vehicle) async {
     vehicle.validate();
     await (await database).update(
@@ -104,6 +108,7 @@ class LocalStore {
     );
   }
 
+  @override
   Future<void> archiveVehicle(int id, bool archived) async {
     await (await database).update(
       'vehicles',
@@ -113,10 +118,12 @@ class LocalStore {
     );
   }
 
+  @override
   Future<void> deleteVehicle(int id) async {
     await (await database).delete('vehicles', where: 'id = ?', whereArgs: [id]);
   }
 
+  @override
   Future<List<OwnershipRecord>> records({int? vehicleId}) async =>
       (await (await database).query(
         'records',
@@ -125,6 +132,7 @@ class LocalStore {
         orderBy: 'created_at DESC, id DESC',
       )).map(OwnershipRecord.fromMap).toList();
 
+  @override
   Future<(List<EvVehicle>, List<OwnershipRecord>)> ownershipSnapshot() async =>
       (await database).transaction((txn) async {
         final vehicles = await txn.query(
@@ -141,14 +149,17 @@ class LocalStore {
         );
       });
 
+  @override
   Future<List<OwnershipRecord>> recordsFor(int vehicleId) =>
       records(vehicleId: vehicleId);
 
+  @override
   Future<int> addRecord(OwnershipRecord record) async {
     record.validate();
     return (await database).insert('records', record.toMap()..remove('id'));
   }
 
+  @override
   Future<void> addInstallments(OwnershipRecord first, int count) async {
     first.validate();
     final due = first.dueDate?.toLocal();
@@ -180,6 +191,7 @@ class LocalStore {
     });
   }
 
+  @override
   Future<void> updateRecord(OwnershipRecord record) async {
     record.validate();
     await (await database).update(
@@ -190,6 +202,7 @@ class LocalStore {
     );
   }
 
+  @override
   Future<void> deleteRecord(int id, int vehicleId) async {
     await (await database).delete(
       'records',
@@ -198,6 +211,7 @@ class LocalStore {
     );
   }
 
+  @override
   Future<String> exportBackup() async =>
       (await database).transaction((txn) async {
         return jsonEncode({
@@ -207,6 +221,7 @@ class LocalStore {
         });
       });
 
+  @override
   Future<void> restoreBackup(String contents) async {
     final decoded = jsonDecode(contents);
     if (decoded is! Map ||
@@ -262,6 +277,7 @@ class LocalStore {
     });
   }
 
+  @override
   Future<String> exportCsv() async => (await database).transaction((txn) async {
     final vehicles = {
       for (final row in await txn.query('vehicles')) row['id']: row,
